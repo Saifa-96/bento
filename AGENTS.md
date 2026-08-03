@@ -89,3 +89,8 @@ docs/             architecture, platform spec, releasing, collab design
 
 New apps will live beside `slides/` (working names `spaces/`, `dash/`); the
 shared kernel extraction is tracked in `docs/DECISIONS.md`.
+
+## Fork rules
+
+This checkout is a fork. `AGENTS.ws.md` holds workspace-specific rules that
+extend this file; read it alongside everything above.
