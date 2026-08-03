@@ -64,6 +64,9 @@
       <div class="bs-mark"><i class="bs-a"></i><i class="bs-b"></i><i class="bs-c"></i></div>
       <div class="bs-word"><b>Bento</b>/Slides</div>
       <div class="bs-bar"><i></i></div>
+      <!-- [ws] debrand: neutral loader -->
+      <div class="sp-ring"></div>
+      <div class="sp-bar"><i></i></div>
     </div>
     <style>
 #bento-splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:26px;background:radial-gradient(130% 90% at 50% 38%,#1c2c44 0%,#101c2c 58%,#0a1220 100%);pointer-events:none;transition:opacity .5s ease;animation:bsAuto .6s ease 9s both}
@@ -86,6 +89,16 @@
 @keyframes bsScan{from{transform:translateX(-30%)}to{transform:translateX(210%)}}
 @keyframes bsAuto{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#bento-splash,#bento-splash *,.bs-mark:after{animation-duration:.01ms;animation-delay:0ms;animation-iteration-count:1}}
+/* [ws] debrand: hide upstream splash, show neutral loader */
+.bs-mark,.bs-word{display:none}
+#bento-splash{background:hsl(30 15% 96%)}
+.bs-bar{display:none}
+.sp-ring{width:48px;height:48px;border-radius:50%;border:3px solid hsl(30 10% 85%);border-top-color:hsl(25 45% 40%);animation:spSpin .8s linear infinite}
+.sp-bar{width:120px;height:2px;border-radius:1px;background:hsl(30 10% 88%);overflow:hidden;animation:spFadeIn .4s ease .2s both}
+.sp-bar i{display:block;width:40%;height:100%;border-radius:1px;background:linear-gradient(90deg,hsl(25 45% 40%),hsl(40 80% 55%));animation:spSlide 1s cubic-bezier(.45,0,.55,1) .3s infinite alternate}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spSlide{from{transform:translateX(-20%)}to{transform:translateX(200%)}}
+@keyframes spFadeIn{from{opacity:0}}
     </style>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>

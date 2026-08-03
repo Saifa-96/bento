@@ -311,7 +311,8 @@ export class Editor {
     saveGroup.append(saveB, this.saveDropdown())
     const shareD = this.shareDropdown()
     const langD = this.languageDropdown()
-    actions.append(pdfB, this.avatarsBox, shareD, saveGroup, langD, helpB)
+    // [ws] debrand: hide collab entry (avatarsBox + shareD still built, not appended)
+    actions.append(pdfB, saveGroup, langD, helpB)
 
     // Phone chrome: two menus that stay EMPTY on a wide screen. Nothing is
     // duplicated — applyPhoneChrome moves the real buttons in and out, so every
@@ -347,7 +348,7 @@ export class Editor {
       authored: new Map(), homeOf: new Map(),
     }
 
-    bar.append(logo, this.updatesB, title, this.fileChip, slidesB, insertD, history, insert, actions, moreD)
+    bar.append(this.updatesB, title, this.fileChip, slidesB, insertD, history, insert, actions, moreD)
 
     // main area
     const main = div('ed-main')
@@ -2442,7 +2443,8 @@ export class Editor {
     link.rel = 'noopener'
     link.textContent = t('Full guide at bento.page/help →')
     more.appendChild(link)
-    box.appendChild(more)
+    // [ws] debrand: hide help link
+    // box.appendChild(more)
     overlay.appendChild(box)
     const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey, true) }
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.stopPropagation(); close() } }
@@ -2661,7 +2663,8 @@ export class Editor {
       `</svg><div><b>bento<span style="color:#FF9E8A">/</span>slides</b><span>v${APP_VERSION} · format v${FORMAT_VERSION}</span></div>` +
       `</a>`
     head.querySelector('a')?.setAttribute('title', t('Visit bento.page (opens in a new tab)'))
-    box.appendChild(head)
+    // [ws] debrand: hide about header
+    // box.appendChild(head)
 
     // Engagement nudge back to the site (templates / gallery / agent guide).
     const promo = div('ed-about-promo')
@@ -2672,7 +2675,8 @@ export class Editor {
         gh: '<a href="https://github.com/nyblnet/bento" target="_blank" rel="noopener">GitHub</a>',
       },
     )
-    box.appendChild(promo)
+    // [ws] debrand: hide promo
+    // box.appendChild(promo)
 
     const status = div('ed-about-status')
     status.textContent =

@@ -15,9 +15,9 @@ import { buildSlidePreview } from './preview'
 import { APP_VERSION, checkForUpdates, buildUpdatedFile, applyUpdate } from './update'
 import { i18nApi, t, applyDirection } from './i18n'
 import { parseDoc, type BentoDoc, type TextElement } from './model'
+import { welcomeDoc } from './welcomedoc'
 import { validateDoc, type ValidateOpts } from './validate'
 import { measureText, measureElement, type TextMeasureSpec } from './measure'
-import { starterDoc } from './starterdeck'
 import { injectFonts } from './fonts'
 import { Store } from './store'
 import { initBridge } from '../../ws-bento-sdk/src/index.ts'
@@ -30,7 +30,7 @@ import { onlineTransport, startSharing, stopSharing } from './sync/online'
 // (window title suffix, save-picker label, update manifest + its `app` check).
 configureApp({
   appId: 'bento-slides',
-  appName: 'bento/slides',
+  appName: 'Slides',
   manifestUrl: 'https://bento.page/releases/slides/manifest.json',
 })
 
@@ -56,7 +56,8 @@ const envelope = embedded ? parseEnvelope(embedded) : null
 if (envelope) {
   void passwordGate()
 } else {
-  bootWith((embedded && parseDoc(embedded)) || starterDoc())
+  // [ws] debrand: no embedded doc → blank slide instead of the branded starter deck
+  bootWith((embedded && parseDoc(embedded)) || welcomeDoc())
 }
 
 /** Encrypted file: ask for the password (looping on failure), then boot. */
