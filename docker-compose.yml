@@ -1,0 +1,8 @@
+services:
+  slides:
+    build: .
+    image: bento-slides
+    container_name: bento-slides
+    restart: unless-stopped
+    ports:
+      - "80:80"

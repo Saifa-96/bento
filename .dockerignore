@@ -1,0 +1,9 @@
+slides/node_modules
+ws-bento-sdk/node_modules
+ws-bento-sdk/dist
+kernel/node_modules
+server/node_modules
+scripts/node_modules
+site/
+dist-single/
+.git
