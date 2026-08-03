@@ -1,0 +1,39 @@
+{
+  "name": "ws-bento-sdk",
+  "version": "0.1.0",
+  "description": "Type declarations and penpal bridge for embedding bento/slides via iframe",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./react": {
+      "import": "./dist/react.js",
+      "types": "./dist/react.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "node scripts/generate-types.mjs && vite build && node scripts/copy-skill.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "penpal": "^7.0.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "dts-bundle-generator": "^9.5.1",
+    "typescript": "~5.8.3",
+    "vite": "^8.2.0",
+    "vite-plugin-dts": "^5.0.3"
+  }
+}
