@@ -20,6 +20,7 @@ import { measureText, measureElement, type TextMeasureSpec } from './measure'
 import { starterDoc } from './starterdeck'
 import { injectFonts } from './fonts'
 import { Store } from './store'
+import { initBridge } from '../../ws-bento-sdk/src/index.ts'
 import { Editor } from './editor/editor'
 import { startPresentation } from './present'
 import { SyncSession } from './sync/session'
@@ -293,5 +294,7 @@ if (location.hash === '#present') {
     )
   },
 }
+
+  initBridge(store)
 
 } // editorMode
