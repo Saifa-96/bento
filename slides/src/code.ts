@@ -22,7 +22,7 @@ import { HeckelDiff, type Match, type Insert, type Delete } from './diff'
  * signed-extension tier lands, grammarAssetId/themeAssetId select real
  * TextMate rendering and this map becomes the fallback.
  */
-const CODE_COLORS: Record<string, string> = {
+export const CODE_COLORS: Record<string, string> = {
   c: '#6b7f8f', // comment
   s: '#c98a3e', // string
   n: '#b0688f', // number

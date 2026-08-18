@@ -43,7 +43,8 @@ export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __AP
  */
 export { offlineEnabled, setOffline, OfflineError, startNetGuard } from './net.ts'
 
-export const autoCheckEnabled = (): boolean => lsGet('bento-auto-check') !== 'off'
+// [ws] embed: host ships its own updates — no launch auto-check.
+export const autoCheckEnabled = (): boolean => false
 export const setAutoCheck = (on: boolean): void => {
   if (on) lsDel('bento-auto-check')
   else lsSet('bento-auto-check', 'off')

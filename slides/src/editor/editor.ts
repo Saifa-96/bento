@@ -31,6 +31,7 @@ import { insertElements, insertSlides, parseClip, serializeElements, serializeSl
 import { openSpeakerWindow, speakerIdleBody } from '../screens'
 import { borderPoint, boxCenter, lineEndpoints, setLineEndpoints, sideMidpoint } from './lineedit'
 import { ICONS } from '../icons'
+import { downloadPptx, exportPptx } from '../export-pptx'
 import { t, setLocale, locale, localeChoices, LOCALE_CHOICES, applyDirection, isRtl } from '../i18n'
 import { availablePacks, fetchPack, markFileSaved, packCoverage, packsInFile, stageForFile, unstageFromFile } from '../packs'
 import { injectFonts } from '../fonts'
@@ -289,7 +290,11 @@ export class Editor {
     )
     const commentB = btn(ICONS.comment, t('Comment'), () => this.canvas.toggleCommentMode(),
       t('Comment (C) — click an element or a spot on the slide'))
-    insert.appendChild(commentB)
+    // [ws] debrand: no comment tool in the embed — the button carries no class
+    // of its own, so it stays out of the DOM entirely (host CSS cannot target
+    // it). Detached node is safe: fold skips !parentElement, homeOf has no
+    // entry for it, and onCommentModeChange toggles a class on nothing.
+    // insert.appendChild(commentB)
 
     const actions = div('ed-group ed-group-right')
     // the update chip sits beside the wordmark and exists ONLY when an
@@ -859,6 +864,10 @@ export class Editor {
     {
       // FILE operations only — everything that goes to OTHER PEOPLE lives in
       // the Share panel (one mental model: Save = for me, Share = for others).
+      // [ws] embed: native PPTX export (ported from shadcn-ui-lib).
+      item(ICONS.download, t('Export PPTX…'),
+        t('Save this deck as a PowerPoint (.pptx) file.'),
+        () => void this.exportPptx())
       item(ICONS.copy, t('Save a copy…'),
         t('A backup of this deck for yourself — same deck, same live session.'),
         () => void this.save(true))
@@ -877,16 +886,18 @@ export class Editor {
             void this.save(false)
           })
       } else {
-        item(ICONS.lock, t('Encrypt with password…'),
-          t('Protect this file with a password: the document (collaboration keys included) is encrypted at rest with AES-256. The password cannot be recovered.'),
-          () => void this.setFilePassword())
+        // [ws] debrand: no "Encrypt with password" entry in the embed
+        // item(ICONS.lock, t('Encrypt with password…'),
+        //   t('Protect this file with a password: the document (collaboration keys included) is encrypted at rest with AES-256. The password cannot be recovered.'),
+        //   () => void this.setFilePassword())
       }
       // the document AS DATA — history and the AI/JSON round-trip live with
       // the other file operations now (they were buried in the About dialog)
       into.appendChild(tag(div('ed-menu-sep')))
-      item(ICONS.history, t('Version history…'),
-        t('Restore an earlier auto-saved version of this deck (kept locally in this browser).'),
-        () => void this.openVersionHistory())
+      // [ws] debrand: no "Version history" entry in the embed
+      // item(ICONS.history, t('Version history…'),
+      //   t('Restore an earlier auto-saved version of this deck (kept locally in this browser).'),
+      //   () => void this.openVersionHistory())
       item(ICONS.code, t('Copy document JSON'),
         t('Copies this deck as plain JSON — content only, no live-session keys. Edit it in another tool, then bring it back with Replace from JSON.'),
         () => void this.copyDocJson())
@@ -1414,7 +1425,8 @@ export class Editor {
    * which is why the section is worded around the FILE rather than around
    * "built in".
    */
-  private async openLanguages() {
+  // [ws] debrand: menu entry commented out above; kept non-private for noUnusedLocals
+  async openLanguages() {
     document.querySelector('.ed-about-overlay')?.remove()
     const overlay = div('ed-about-overlay')
     const box = div('ed-about')
@@ -1590,11 +1602,14 @@ export class Editor {
       if (c.code === locale()) b.classList.add('ed-lang-on')
       menu.appendChild(b)
     }
-    menu.appendChild(div('ed-menu-sep'))
-    menu.appendChild(btn('', t('Manage languages…'), () => {
-      wrap.classList.remove('open')
-      void this.openLanguages()
-    }))
+    // [ws] debrand: separator went with "Manage languages…" — nothing follows the locales now
+    // menu.appendChild(div('ed-menu-sep'))
+    // [ws] debrand: no "Manage languages…" entry in the embed (it fetches
+    // language packs from bento.page and could re-add hidden locales)
+    // menu.appendChild(btn('', t('Manage languages…'), () => {
+    //   wrap.classList.remove('open')
+    //   void this.openLanguages()
+    // }))
     // end-anchored so the menu never overflows the window edge — as a class,
     // not inline left/right, so it follows the chrome's direction (.ed-lang-menu
     // in styles.css, alongside the Save menu's identical rule)
@@ -1920,6 +1935,21 @@ export class Editor {
         }
       }
     }, 'slides')
+  }
+
+  /**
+   * [ws] embed: export the deck as a .pptx file (ported from
+   * shadcn-ui-lib's export-pptx pipeline — charts/tables/rich-text/shadows).
+   * Hosts embedding bento can call window.bento.exportPptx() for the blob.
+   */
+  private async exportPptx() {
+    try {
+      const blob = await exportPptx(this.store.doc)
+      const name = fileBase(currentFileName() ?? '') || this.store.doc.title || 'presentation'
+      downloadPptx(blob, `${name}.pptx`)
+    } catch (e) {
+      this.toast(t("Couldn't export PPTX — {e}", { e: e instanceof Error ? e.message : String(e) }))
+    }
   }
 
   /**
@@ -2550,7 +2580,9 @@ export class Editor {
   }
 
   /** Browse and restore the locally-kept auto-save timeline for this deck. */
-  private async openVersionHistory() {
+  // [ws] debrand: Save-menu entry commented out below; kept non-private so
+  // noUnusedLocals doesn't flag it — implementation stays verbatim for rebase.
+  async openVersionHistory() {
     const versions = await listVersions(this.store.doc.docId)
     document.querySelector('.ed-about-overlay')?.remove()
     const overlay = div('ed-about-overlay')
@@ -2630,7 +2662,8 @@ export class Editor {
       [`${mod}C · ${mod}V`, t('Copy · paste — elements, or the whole slide when nothing is selected')],
       [`${mod}D`, t('Duplicate selection')],
       [`${mod}G · ${mod}⇧G`, t('Group · ungroup')],
-      ['C', t('Comment mode')],
+      // [ws] debrand: 'C — Comment mode' went with the comment tool
+      // ['C', t('Comment mode')],
       ['?', t('This help')],
     ])
     section(colL, t('Canvas'), [
@@ -2783,11 +2816,12 @@ export class Editor {
         this.openHelp()
         return
       }
-      if (!mod && ev.key.toLowerCase() === 'c') {
-        ev.preventDefault()
-        this.canvas.toggleCommentMode()
-        return
-      }
+      // [ws] debrand: C is the comment tool — gone with the feature above
+      // if (!mod && ev.key.toLowerCase() === 'c') {
+      //   ev.preventDefault()
+      //   this.canvas.toggleCommentMode()
+      //   return
+      // }
       if (mod && ev.key.toLowerCase() === 'g') {
         ev.preventDefault()
         const els = this.store.selectedElements

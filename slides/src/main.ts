@@ -18,10 +18,11 @@ import { buildSlidePreview } from './preview'
 import { APP_VERSION, checkForUpdates, buildUpdatedFile, applyUpdate } from './update'
 import { i18nApi, t, applyDirection } from './i18n'
 import { parseDoc, type BentoDoc, type TextElement } from './model'
+import { exportPptx } from './export-pptx'
+import { welcomeDoc } from './welcomedoc'
 import { validateDoc, type ValidateOpts } from './validate'
 import { resolveThemeRefs } from './palette'
 import { measureText, measureElement, type TextMeasureSpec } from './measure'
-import { starterDoc } from './starterdeck'
 import { injectFonts } from './fonts'
 import { Store } from './store'
 import { Editor } from './editor/editor'
@@ -33,7 +34,7 @@ import { onlineTransport, startSharing, stopSharing } from './sync/online'
 // (window title suffix, save-picker label, update manifest + its `app` check).
 configureApp({
   appId: 'bento-slides',
-  appName: 'bento/slides',
+  appName: 'Slides',
   manifestUrl: 'https://bento.page/releases/slides/manifest.json',
 })
 
@@ -80,7 +81,8 @@ if (envelope) {
   // Whether this is OUR starter or someone's document is knowable only here —
   // downstream the two are indistinguishable, and the difference is what stops
   // the return gate appearing over real work.
-  bootWith(parsed || starterDoc(), !parsed)
+  // [ws] debrand: no embedded doc → welcomeDoc instead of the branded starter deck.
+  bootWith(parsed || welcomeDoc(), !parsed)
 }
 
 /** Encrypted file: ask for the password (looping on failure), then boot. */
@@ -219,6 +221,8 @@ if (location.hash === '#present') {
     session.stampInto(store.doc)
     return serializeFile(store.doc)
   },
+  /** [ws] embed: the deck as a .pptx blob — caller decides download/upload */
+  exportPptx: () => exportPptx(store.doc),
   undo: () => store.undo(),
   redo: () => store.redo(),
   get selection() {

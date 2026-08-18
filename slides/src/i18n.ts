@@ -29,14 +29,15 @@ export type { Catalog } from '../../kernel/src/i18n.ts'
 /** Locales offered in the About picker (label in its own language). */
 const CHOICES: LocaleChoice[] = [
   { code: 'en', label: 'English' },
-  { code: 'ja', label: '日本語' },
+  // [ws] debrand: embed ships a zh-Hans + English surface only
+  // { code: 'ja', label: '日本語' },
   { code: 'zh-Hans', label: '简体中文' },
-  { code: 'zh-Hant', label: '繁體中文' },
-  { code: 'es', label: 'Español' },
-  { code: 'fr', label: 'Français' },
-  { code: 'it', label: 'Italiano' },
-  { code: 'de', label: 'Deutsch' },
-  { code: 'pt', label: 'Português' },
+  // { code: 'zh-Hant', label: '繁體中文' },
+  // { code: 'es', label: 'Español' },
+  // { code: 'fr', label: 'Français' },
+  // { code: 'it', label: 'Italiano' },
+  // { code: 'de', label: 'Deutsch' },
+  // { code: 'pt', label: 'Português' },
 ]
 
 registerI18n({

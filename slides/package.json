@@ -7,11 +7,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:single": "tsc -b && SINGLEFILE=1 vite build --outDir dist-single && mv dist-single/index.html dist-single/Bento_Slides.bento.html && node ../scripts/postbuild-compress.mjs dist-single/Bento_Slides.bento.html",
+    "build:single": "tsc -b && SINGLEFILE=1 vite build --outDir dist-single && mv dist-single/index.html dist-single/Bento_Slides.bento.html && node ../scripts/postbuild-compress.mjs dist-single/Bento_Slides.bento.html && node ../scripts/build-types.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "fflate": "^0.8.3",
     "moveable": "^0.53.0",
+    "parse5": "^8.0.1",
+    "pptxgenjs": "^4.0.1",
     "reveal.js": "^5.2.1",
     "selecto": "^1.26.3",
     "temml": "^0.13.3"
@@ -19,7 +22,9 @@
   "devDependencies": {
     "@gfx/zopfli": "^1.0.15",
     "@types/node": "^24.13.2",
+    "@types/parse5": "^6.0.3",
     "@types/reveal.js": "^5.2.1",
+    "dts-bundle-generator": "^9.5.1",
     "fake-indexeddb": "^6.2.5",
     "qrcode": "^1.5.4",
     "typescript": "~5.8.3",
