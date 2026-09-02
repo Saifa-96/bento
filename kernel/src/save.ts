@@ -489,7 +489,8 @@ export async function serializeAuto(doc: KernelDoc): Promise<string> {
 
 export function suggestedFileName(doc: KernelDoc, suffix = ''): string {
   const base = doc.title.replace(/[^\w\d-]+/g, '_').replace(/^_+|_+$/g, '') || 'Untitled'
-  return `${base}${suffix ? `-${suffix}` : ''}.bento.html`
+  // [ws] debrand: plain .html — no bento compound extension in save names.
+  return `${base}${suffix ? `-${suffix}` : ''}.html`
 }
 
 // --- writing to disk --------------------------------------------------------
@@ -604,7 +605,8 @@ async function pickHandle(
       // update onwards opens where the first one saved.
       ...(fileHandle ? { startIn: fileHandle } : {}),
       id: pickerIdFor(purpose),
-      // `.bento.html`, NOT `.html`, and the compound extension is the point.
+      // [ws] debrand: plain '.html' — upstream requires the compound
+      // '.bento.html' here (rationale below, kept for the rebase).
       //
       // `suggestedFileName` has always produced `.bento.html`, but the picker
       // accepted `.html` — so an author who edited the name to "Q3" got
@@ -618,7 +620,7 @@ async function pickHandle(
       // to a bare name, which is what everybody meant. Compound suffixes are
       // explicitly legal here (`.tar.gz` is the spec's own example) and the
       // limit is 16 characters against this one's 11.
-      types: [{ description: appConfig().appName, accept: { 'text/html': ['.bento.html'] } }],
+      types: [{ description: appConfig().appName, accept: { 'text/html': ['.html'] } }],
     })
   } catch (err: any) {
     if (err?.name === 'AbortError') return null
