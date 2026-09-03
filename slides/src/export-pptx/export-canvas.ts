@@ -5,35 +5,64 @@ import { isVisibleColor } from "./export-units";
 const DPR = 2;
 
 /**
- * Rasterize an image, clipping it to a rounded rect of `radius` px (element
- * coordinate space) when positive. Without a radius the source is returned
- * unchanged — pptxgenjs accepts data URIs directly.
+ * Rasterize an image into the element box, applying bento's fit semantics
+ * ('cover' crops to fill, 'contain' letterboxes, 'fill' stretches) and, when
+ * positive, a rounded-corner clip — returning a PNG whose aspect equals the
+ * BOX.
+ *
+ * Why rasterize instead of pptxgenjs's `sizing: {type:'cover'}`: its crop
+ * math runs on the shape's own cx/cy (it never decodes the image), so when
+ * the sizing box equals the shape box — always, here — every crop percentage
+ * comes out zero and a 16:9 source in a 4:3 frame ships as pure vertical
+ * stretch. We know the natural size (we load the image anyway), so the fit
+ * is baked into pixels and the export needs no sizing hint at all.
+ *
+ * `fill` with no radius is the one case that needs no rasterization — the
+ * original bytes pass through untouched.
  */
 export async function imageToBase64(
   src: string,
   radius: number,
   displayW: number,
   displayH: number,
+  fit: "cover" | "contain" | "fill",
 ): Promise<string> {
-  if (radius <= 0) {
+  if (radius <= 0 && fit === "fill") {
     return src;
   }
   const img = await loadImage(src);
   const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
+  canvas.width = Math.max(1, Math.round(displayW * DPR));
+  canvas.height = Math.max(1, Math.round(displayH * DPR));
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     throw new Error("pptx export: canvas 2d context unavailable");
   }
+  ctx.scale(DPR, DPR);
 
-  // scale the element-space radius into the image's natural pixel space
-  const scale = Math.min(img.naturalWidth / displayW, img.naturalHeight / displayH);
-  const radiusPx = Math.min(radius * scale, img.naturalWidth / 2, img.naturalHeight / 2);
-  ctx.beginPath();
-  ctx.roundRect(0, 0, img.naturalWidth, img.naturalHeight, radiusPx);
-  ctx.clip();
-  ctx.drawImage(img, 0, 0);
+  if (radius > 0) {
+    ctx.beginPath();
+    ctx.roundRect(0, 0, displayW, displayH, radius);
+    ctx.clip();
+  }
+
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  if (nw > 0 && nh > 0) {
+    if (fit === "contain") {
+      const scale = Math.min(displayW / nw, displayH / nh);
+      const dw = nw * scale;
+      const dh = nh * scale;
+      ctx.drawImage(img, (displayW - dw) / 2, (displayH - dh) / 2, dw, dh);
+    } else if (fit === "cover") {
+      const scale = Math.max(displayW / nw, displayH / nh);
+      const dw = nw * scale;
+      const dh = nh * scale;
+      ctx.drawImage(img, (displayW - dw) / 2, (displayH - dh) / 2, dw, dh);
+    } else {
+      ctx.drawImage(img, 0, 0, displayW, displayH);
+    }
+  }
   return canvas.toDataURL("image/png");
 }
 

@@ -284,7 +284,7 @@ async function addImageElement(
   }
   let data: string;
   try {
-    data = await imageToBase64(src, element.radius, element.w, element.h);
+    data = await imageToBase64(src, element.radius, element.w, element.h, element.fit ?? "cover");
   } catch (err) {
     // A deck authored in a host app can carry app-relative image URLs
     // (`/api/...`) that are unreachable where the export runs — offline, a
@@ -293,26 +293,19 @@ async function addImageElement(
     console.warn(`pptx export: skipping image that failed to load (${src.slice(0, 100)}):`, err);
     return;
   }
+  // no sizing hint: the rasterized PNG already carries the box's aspect
+  // (fit baked into pixels by imageToBase64) — pptxgenjs's own cover/contain
+  // math is a no-op when it doesn't know the natural size (see export-canvas)
   slide.addImage({
     data,
     x: pxToInches(element.x),
     y: pxToInches(element.y),
     w: pxToInches(element.w),
     h: pxToInches(element.h),
-    sizing: sizingFor(element),
     rotate: element.rotation === 0 ? undefined : element.rotation,
     transparency: opacityToTransparency(element.opacity),
     shadow: shadowOptions(element.shadow),
   });
-}
-
-function sizingFor(
-  element: ImageElement,
-): { type: "cover" | "contain"; w: number; h: number } | undefined {
-  if (element.fit === "fill") {
-    return undefined;
-  }
-  return { type: element.fit, w: pxToInches(element.w), h: pxToInches(element.h) };
 }
 
 async function addSvgElement(
