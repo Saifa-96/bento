@@ -50,6 +50,17 @@ const SAVE_NOTICE_KEY = 'bento-save-notice'
  *  noticeIfJustUpdated. */
 const JUST_UPDATED_KEY = 'bento-just-updated'
 
+/** [ws] embed: notify the host whenever autosave persists a snapshot, so an
+ *  embedder can mirror the doc to their own server. Fires on every autosave
+ *  cycle (2.5s debounce) and on a manual window.bento.autosave() flush.
+ *  Encrypted decks never reach here — same guard as putRecovery, plaintext
+ *  must not leave the file's own write paths. */
+function notifyHostPersist(doc: import('../model').BentoDoc): void {
+  const host = (window as any).__bentoHost
+  if (typeof host?.onPersist !== 'function') return
+  try { host.onPersist(doc, JSON.stringify(doc)) } catch { /* a host bug must never take the editor down */ }
+}
+
 /** Show the language search once the available list outgrows a glance. */
 const SEARCH_FROM = 8
 
@@ -2320,7 +2331,11 @@ export class Editor {
     this.autosaveTimer = window.setTimeout(() => { void this.runAutosave() }, 2500)
   }
 
-  private async runAutosave() {
+  /** Autosave cycle: IndexedDB snapshot (+ host onPersist hook) and, when a
+   *  writable handle exists, the silent file write-back. Public so the
+   *  window.bento surface can force a flush; the debounce lives in
+   *  scheduleAutosave, not here. */
+  async runAutosave() {
     const doc = this.store.doc
     if (doc.readonly) return
     // Never write an encrypted deck's plaintext to IndexedDB; its file
@@ -2330,6 +2345,9 @@ export class Editor {
       // only true if it REALLY stored — see putRecovery; no IndexedDB (Safari
       // private browsing, some file:// contexts) must not read as "backed up"
       snapshotted = await putRecovery(doc)
+      // fires regardless of `snapshotted`: the host's server is durable
+      // storage in its own right, not a mirror of this browser's IndexedDB
+      notifyHostPersist(doc)
       if (Date.now() - this.lastVersionAt > 120_000) { this.lastVersionAt = Date.now(); await addVersion(doc) }
     }
     // Silent file write-back once we hold a writable handle (Chrome/Edge).

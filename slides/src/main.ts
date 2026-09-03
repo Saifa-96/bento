@@ -221,6 +221,10 @@ if (location.hash === '#present') {
     session.stampInto(store.doc)
     return serializeFile(store.doc)
   },
+  /** [ws] embed: force the autosave cycle now — IndexedDB snapshot + host
+   *  onPersist hook (see notifyHostPersist). For a host that mirrors the doc
+   *  to its server: flush before unload, tab hide, or its own "save" button. */
+  autosave: () => { void editor.runAutosave() },
   /** [ws] embed: the deck as a .pptx blob — caller decides download/upload */
   exportPptx: () => exportPptx(store.doc),
   undo: () => store.undo(),
