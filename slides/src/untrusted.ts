@@ -200,6 +200,12 @@ const mediaRef: Check = (v) => {
  * `colorGradient:{angle:90}` survived the pre-change validator and
  * render.ts:cssLinearGradient threw "Cannot read properties of undefined
  * (reading 'map')". A half-object is not a repairable object.
+ *
+ * The check is `key in out`, deliberately NOT `out[key] !== undefined`: a key
+ * that failed its check is simply absent from `out`, so comparing against a
+ * sentinel missed ABSENT required keys — `{blur:10}` (a shadow with no
+ * colour) sailed through, and the pptx export then died on
+ * `undefined.match` in shadowColor. Absence must fail a required key.
  */
 function shape(
   keys: readonly string[], checks: Record<string, Check>, required: readonly string[] = [],
@@ -212,7 +218,7 @@ function shape(
       const val = checks[key]?.(v[key])
       if (val !== DROP) out[key] = val
     }
-    return required.every((key) => out[key] !== DROP) ? out : DROP
+    return required.every((key) => key in out) ? out : DROP
   }
 }
 

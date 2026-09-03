@@ -64,8 +64,14 @@ function shadowAngle(x: number, y: number): number {
 
 /**
  * Split a CSS color into a pptxgenjs hex plus its alpha, when present (rgba).
+ * A shadow with no color at all (a hand-edited deck can still carry one past
+ * the sanitizer before the `key in out` fix) degrades to opaque black rather
+ * than killing the whole export.
  */
-function shadowColor(css: string): { color: string; alpha: number | undefined } {
+function shadowColor(css: string | undefined): { color: string; alpha: number | undefined } {
+  if (css === undefined) {
+    return { color: "000000", alpha: undefined };
+  }
   const rgb = css.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\)/);
   const r = rgb?.[1];
   const g = rgb?.[2];
