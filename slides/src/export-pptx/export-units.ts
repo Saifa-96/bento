@@ -40,10 +40,13 @@ export function isVisibleColor(color: string): boolean {
 
 /**
  * Extract the first hex color from a CSS background string (a gradient falls
- * back to its first stop).
+ * back to its first stop). Tolerates a missing/undefined background — decks
+ * from host pipelines can omit it, and the ?? fallbacks up the chain (theme
+ * background, white) only work if this returns null instead of throwing on
+ * `undefined.match`.
  */
-export function sampleColor(css: string): string | null {
-  const match = css.match(/#[0-9a-fA-F]{3,8}/);
+export function sampleColor(css: string | undefined | null): string | null {
+  const match = css?.match(/#[0-9a-fA-F]{3,8}/) ?? null;
   return match ? match[0] : null;
 }
 

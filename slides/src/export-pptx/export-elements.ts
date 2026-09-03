@@ -282,7 +282,17 @@ async function addImageElement(
     console.warn("pptx export: skipping image with unresolvable src");
     return;
   }
-  const data = await imageToBase64(src, element.radius, element.w, element.h);
+  let data: string;
+  try {
+    data = await imageToBase64(src, element.radius, element.w, element.h);
+  } catch (err) {
+    // A deck authored in a host app can carry app-relative image URLs
+    // (`/api/...`) that are unreachable where the export runs — offline, a
+    // different origin, a dev box without the API. One unreachable image
+    // must not kill the whole export: skip it, say so, let the rest through.
+    console.warn(`pptx export: skipping image that failed to load (${src.slice(0, 100)}):`, err);
+    return;
+  }
   slide.addImage({
     data,
     x: pxToInches(element.x),
