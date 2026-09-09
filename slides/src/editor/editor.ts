@@ -1755,7 +1755,7 @@ export class Editor {
         const item = div('ed-layoutpick-item')
         item.appendChild(renderThumbnail(ly, doc, 104))
         const name = div('ed-layoutpick-name')
-        name.textContent = ly.name ?? t('Untitled')
+        name.textContent = t(ly.name ?? 'Untitled')
         item.appendChild(name)
         item.addEventListener('click', () => {
           pick.remove()

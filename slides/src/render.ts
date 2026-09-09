@@ -7,6 +7,7 @@ import { offlineEnabled, isRemoteUrl, remoteSrcBlocked } from '../../kernel/src/
 import type { BentoDoc, ShapeElement, Slide, SlideElement, SvgElement, TableElement } from './model'
 import { morphKey, paginates } from './model'
 import { chartSnapshotSvg } from './charts'
+import { t } from './i18n'
 import temml from 'temml'
 import { renderCodeInto } from './code'
 
@@ -1066,7 +1067,7 @@ export function renderElement(el: SlideElement, doc: BentoDoc, opts: RenderOpts 
         if (opts.hidePlaceholders) {
           node.style.display = 'none'
         } else {
-          inner.textContent = el.placeholder
+          inner.textContent = t(el.placeholder)
           inner.style.opacity = '0.38'
         }
       }
